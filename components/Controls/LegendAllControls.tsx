@@ -33,10 +33,18 @@ const LegendAllControls: React.FC<Props> = ({
         />
         <Spacer y={0.7} />
         <InputLabel text="Hide Legend" />
-        <Toggle onChange={(e: any) => toggleHideLegend(e.target.checked)} size="large" />
+        <Toggle
+            checked={!!map.hideLegend}
+            onChange={(e) => toggleHideLegend(e.target.checked)}
+            size="large"
+        />
         <Spacer y={0.7} />
         <InputLabel text="Smooth Gradient Legend" />
-        <Toggle onChange={(e: any) => smoothGradient(e.target.checked)} size="large" />
+        <Toggle
+            checked={!!map.legendSmoothGradient}
+            onChange={(e) => smoothGradient(e.target.checked)}
+            size="large"
+        />
         <Spacer y={0.7} />
         <LegendControls />
         <InputLabel beta text="Add Source" />
@@ -48,7 +56,11 @@ const LegendAllControls: React.FC<Props> = ({
         />
         <Spacer y={0.7} />
         <InputLabel beta text="Hide Source" />
-        <Toggle onChange={(e: any) => toggleSource(e.target.checked)} size="large" />
+        <Toggle
+            checked={!!map.hideSource}
+            onChange={(e) => toggleSource(e.target.checked)}
+            size="large"
+        />
     </div>
 );
 

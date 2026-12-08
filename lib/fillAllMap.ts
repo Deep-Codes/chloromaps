@@ -1,21 +1,28 @@
 import { MapData } from '@/typings/map.store';
 
-const fillAllMap = (arr: MapData[], def: string , stateCodes?: { [key: string]: string }) => {
+const fillAllMap = (
+    arr: MapData[],
+    def: string,
+    stateCodes?: { [key: string]: string },
+    root?: Document | SVGSVGElement
+) => {
+    if (typeof document === 'undefined') return;
+    const scope = root ?? document;
     /**
      * This is for modifying default background
      */
-    if(stateCodes){
-        if(def !== 'black'){
+    if (stateCodes) {
+        if (def !== 'black') {
             Object.keys(stateCodes).forEach((k) => {
-                const ex = document.getElementById(k);
+                const ex = scope.getElementById(k) as HTMLElement | SVGElement | null;
                 if (ex) {
                     ex.style.fill = def;
                 }
-            })
+            });
         }
     }
     arr.forEach((el) => {
-        const ex = document.getElementById(el.code);
+        const ex = scope.getElementById(el.code) as HTMLElement | SVGElement | null;
         if (!el.hide) {
             if (ex) {
                 ex.style.fill = el.fill;

@@ -13,16 +13,13 @@ import MiniLabelColorPicker from './MiniLabelColorPicker';
 const LabelContainer: React.FC = () => {
     const theme = useTheme();
     const [label, setLabel] = useAtom(labelAtom);
+    const getLabelNode = (i: number) => document.getElementById(`label-text-${label.data[i].id}`);
     const removeLabel = (i: number) => {
-        label.data.splice(i, 1);
+        getLabelNode(i)?.remove();
         setLabel((st: LabelStoreType) => ({
             ...st,
-            data: label.data
+            data: st.data.filter((_, index) => index !== i)
         }));
-        const textNode = document.getElementById(`label-text-${i + 1}`);
-        if (textNode) {
-            textNode.remove();
-        }
     };
     const toggleHideLabel = (i: number) => {
         const copy = label.data;
@@ -32,7 +29,7 @@ const LabelContainer: React.FC = () => {
             ...st,
             data: copy
         }));
-        const textNode = document.getElementById(`label-text-${i + 1}`);
+        const textNode = getLabelNode(i);
         if (textNode) {
             textNode.style.opacity = obj.hide ? '0' : '1';
         }
@@ -45,22 +42,30 @@ const LabelContainer: React.FC = () => {
             ...st,
             data: copy
         }));
-        const textNode = document.getElementById(`label-text-${i + 1}`);
+        const textNode = getLabelNode(i);
         if (textNode) {
-            textNode.innerHTML = v;
+            textNode.textContent = v;
         }
     };
     const changeFontSizeLabel = (i: number, v: string) => {
-        const textNode = document.getElementById(`label-text-${i + 1}`);
+        const textNode = getLabelNode(i);
         if (textNode) {
-            textNode.style.fontSize = (+v * label.scalingFactor).toString();
+            textNode.style.fontSize = `${Number(v) * label.scalingFactor}px`;
         }
+        setLabel((st: LabelStoreType) => ({
+            ...st,
+            data: st.data.map((entry, index) => (index === i ? { ...entry, fontSize: v } : entry))
+        }));
     };
     const changeColorLabel = (i: number, v: string) => {
-        const textNode = document.getElementById(`label-text-${i + 1}`);
+        const textNode = getLabelNode(i);
         if (textNode) {
             textNode.style.fill = v;
         }
+        setLabel((st: LabelStoreType) => ({
+            ...st,
+            data: st.data.map((entry, index) => (index === i ? { ...entry, fill: v } : entry))
+        }));
     };
     return (
         <div className="ctx">
@@ -86,7 +91,10 @@ const LabelContainer: React.FC = () => {
                                 </div>
                             </td>
                             <td>
-                                <MiniLabelColorPicker index={i} handleColor={changeColorLabel} />
+                                <MiniLabelColorPicker
+                                    color={d.fill}
+                                    handleColor={(value) => changeColorLabel(i, value)}
+                                />
                             </td>
                             <td>
                                 <Input
@@ -100,7 +108,7 @@ const LabelContainer: React.FC = () => {
                                 <Input
                                     type="number"
                                     placeholder="16"
-                                    initialValue={d.fontSize}
+                                    value={d.fontSize ?? '16'}
                                     onChange={(e) => changeFontSizeLabel(i, e.target.value)}
                                     width="40px"
                                     size="mini"

@@ -5,6 +5,7 @@ import { useRouter } from 'next/dist/client/router';
 import { ExportConfigType } from '@/typings/config';
 import fillAllMap from '@/lib/fillAllMap';
 import importLabelConfig from '@/lib/importLabelConfig';
+import { shareHashPrefix } from '@/lib/shareMapConfig';
 import { labelAtom } from '@/store/label.store';
 import { mapAtom } from '@/store/map.store';
 import { useAtom } from 'jotai';
@@ -43,7 +44,7 @@ const LoadExample = () => {
             delay: 5000
         });
     React.useEffect(() => {
-        if (router.query.data as string) {
+        if (router.query.data && !window.location.hash.startsWith(shareHashPrefix)) {
             const slug = router.query.data as string;
             const data: ExportConfigType = exampleData[slug];
             if (data) {

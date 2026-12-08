@@ -7,18 +7,17 @@ import { useTheme } from '@geist-ui/react';
 import React from 'react';
 
 interface Props {
-    index: number;
-    handleColor: (i: number, v: string) => void;
+    color: string;
+    handleColor: (value: string) => void;
 }
 
-const MiniLabelColorPicker: React.FC<Props> = ({ index, handleColor }) => {
+const MiniLabelColorPicker: React.FC<Props> = ({ color, handleColor }) => {
     const theme = useTheme();
     const [open, setOpen] = React.useState<boolean>(false);
-    const bgColor = document.getElementById(`label-text-${index + 1}`)?.style.fill || 'white';
     return (
         <>
             <div
-                style={{ backgroundColor: bgColor }}
+                style={{ backgroundColor: color }}
                 onClick={() => setOpen(!open)}
                 className="box pointer">
                 {open && (
@@ -28,7 +27,7 @@ const MiniLabelColorPicker: React.FC<Props> = ({ index, handleColor }) => {
                                 <div key={`${d[i]}-${i}`} className="flex justify-evenly">
                                     {d.map((el) => (
                                         <div
-                                            onClick={() => handleColor(index, el)}
+                                            onClick={() => handleColor(el)}
                                             key={el}
                                             style={{ backgroundColor: el }}
                                             className="palette-box"

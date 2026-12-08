@@ -6,6 +6,7 @@ import fillColorOnClick from '@/lib/fillColorOnClick';
 import fillAllMap from '@/lib/fillAllMap';
 import resolveLegendData from '@/lib/resolveLegendData';
 import LegendContainer from '@/components/Legend/LegendContainer';
+import ShareMap from '@/components/ShareMap';
 import useDrag from 'hooks/use-drag';
 import { labelAtom } from '@/store/label.store';
 import { LabelStoreType } from '@/typings/label.store';
@@ -43,11 +44,12 @@ const MapLayout: React.FC<PropsWithChildren<Props>> = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [scalingFactor]);
     useDrag(svgRef);
-    React.useMemo(() => {
-        fillAllMap(map.mapData, map.defaultFillColor, stateCodes);
+    React.useEffect(() => {
+        if (svgRef.current) fillAllMap(map.mapData, map.defaultFillColor, stateCodes, svgRef.current);
     }, [map, stateCodes]);
     return (
         <div className={`flex flex-col map-container no-trans ${center ? 'mx-auto' : ''}`}>
+            <ShareMap mapId={`${name}-map`} stateCodes={stateCodes} svgRef={svgRef} />
             {hover !== '' && (
                 <ReactTooltip id={name}>
                     <span style={{ fontWeight: 'bold' }}>{stateCodes[hover]}</span>

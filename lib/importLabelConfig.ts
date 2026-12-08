@@ -1,29 +1,53 @@
-import { ExportFinalLabelDataType, LabelStoreType, LabelType } from '@/typings/label.store';
+import {
+    ExportFinalLabelDataType,
+    ExportLabelDataType,
+    LabelStoreType
+} from '@/typings/label.store';
 
-const importLabelConfig = (dt: ExportFinalLabelDataType) : LabelStoreType => {
-    const ctx = document.getElementById('labels-container');
-    const data : LabelType[] = []
-    if (ctx) {
-        dt.data.forEach((el, i) => {
-          const size = (parseInt(el.fontSize , 10) *  dt.scalingFactor).toFixed(0).toString()
-            ctx.innerHTML += `
-                  <text class="draggable drag-label" id="label-text-${i + 1}" x="${el.x}" y="${
-                el.y
-            }" style="font-family: Arial; opacity: ${el.hide ? 0 : 1}; font-size:${size}px; font-weight: 700; fill: ${el.fill}; stroke:none;">${el.text}</text>
-                  `;
-            data.push({
-              id: i,
-              text: el.text,
-              hide: el.hide,
-              fill: el.fill,
-              fontSize: el.fontSize
-            })
-        });
-    }
-    return {
-      data,
-      scalingFactor: dt.scalingFactor
-    };
+const entities: { [entity: string]: string } = {
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    nbsp: '\u00a0'
+};
+
+export const createMapLabel = (
+    container: Element,
+    id: number,
+    label: ExportLabelDataType,
+    scalingFactor: number
+) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    node.id = `label-text-${id}`;
+    node.setAttribute('class', 'draggable drag-label');
+    node.setAttribute('x', label.x);
+    node.setAttribute('y', label.y);
+    node.style.fontFamily = 'Arial';
+    node.style.fontWeight = '700';
+    node.style.opacity = label.hide ? '0' : '1';
+    node.style.fontSize = `${Number(label.fontSize) * scalingFactor}px`;
+    node.style.fill = label.fill;
+    node.style.stroke = 'none';
+    node.textContent = label.text;
+    container.appendChild(node);
+};
+
+const importLabelConfig = (config: ExportFinalLabelDataType): LabelStoreType => {
+    const container = document.getElementById('labels-container');
+    if (!container) return { data: [], scalingFactor: config.scalingFactor };
+
+    container.textContent = '';
+    const data = config.data.map((label, index) => {
+        const id = index + 1;
+        // Saved configs contain escaped SVG text. Decode it without parsing markup.
+        const text = label.text.replace(
+            /&(amp|lt|gt|nbsp);/g,
+            (_, entity: string) => entities[entity]
+        );
+        createMapLabel(container, id, { ...label, text }, config.scalingFactor);
+        return { id, text, fill: label.fill, fontSize: label.fontSize, hide: label.hide };
+    });
+    return { data, scalingFactor: config.scalingFactor };
 };
 
 export default importLabelConfig;
