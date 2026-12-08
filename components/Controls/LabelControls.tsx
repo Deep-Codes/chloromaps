@@ -2,7 +2,8 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import { labelAtom } from '@/store/label.store';
-import { LabelStoreType, LabelType } from '@/typings/label.store';
+import { LabelStoreType } from '@/typings/label.store';
+import { createMapLabel } from '@/lib/importLabelConfig';
 import { Input, Spacer } from '@geist-ui/react';
 import { useAtom } from 'jotai';
 import React from 'react';
@@ -18,27 +19,12 @@ const LabelControls = () => {
         if (text !== '') {
             const ctx = document.getElementById('labels-container');
             if (ctx) {
-                // const textElement = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                const count = ctx.childElementCount;
-                ctx.innerHTML += `
-                <text class="draggable drag-label" id="label-text-${
-                    count + 1
-                }" x="50%" y="50%" style="font-family: Arial; font-weight: 700; opacity: 1; font-size: ${
-                    16 * label.scalingFactor
-                }px; fill:white; stroke:none;">${text}</text>
-                `;
-                const labObj: LabelType = {
-                    id: count + 1,
-                    fill: 'white',
-                    text,
-                    hide: false
-                };
-                const newArr = label.data;
-                newArr.push(labObj);
-
+                const id = (label.data[label.data.length - 1]?.id ?? 0) + 1;
+                const newLabel = { text, fill: 'white', hide: false, fontSize: '16' };
+                createMapLabel(ctx, id, { ...newLabel, x: '50%', y: '50%' }, label.scalingFactor);
                 setLabel((st: LabelStoreType) => ({
                     ...st,
-                    data: newArr
+                    data: [...st.data, { ...newLabel, id }]
                 }));
                 setText('');
             }
