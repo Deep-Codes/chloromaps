@@ -6,6 +6,9 @@
     "types": "dist/index.d.ts",
     "unpkg": "dist/index.min.js",
     "license": "MIT",
+    "engines": {
+        "node": "22.x"
+    },
     "description": "Develop and Ship Choropleth Maps Faster",
     "homepage": "https://chloromaps.com",
     "bugs": {
